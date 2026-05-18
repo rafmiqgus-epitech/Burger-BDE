@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi des commandes - Burger BDE</title>
+<style>
+  :root {
+    --bg: #1f1300;
+    --card: #2b1c05;
+    --accent: #f5a623;
+    --accent-dark: #c47f10;
+    --text: #fff4e0;
+    --muted: #c7b08a;
+    --line: #4a3514;
+    --ok: #4caf50;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  header {
+    background: var(--card);
+    padding: 18px 24px;
+    border-bottom: 3px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 22px; }
+  header h1 span { color: var(--accent); }
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .panel h2 { margin-top: 0; font-size: 17px; color: var(--accent); }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 4px; }
+  input[type=text], input[type=number], select {
+    width: 100%;
+    padding: 9px 10px;
+    background: #1c1200;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 14px;
+  }
+  fieldset {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    margin: 14px 0 0;
+    padding: 10px 12px;
+  }
+  fieldset legend { color: var(--accent); font-size: 13px; padding: 0 6px; }
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 5px 14px 5px 0;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .check input { width: auto; }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 16px;
+  }
+  .btn-primary { background: var(--accent); color: #2b1c05; width: 100%; margin-top: 18px; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .btn-export { background: #3a2a0c; color: var(--text); border: 1px solid var(--line); }
+  .btn-export:hover { background: #4a3514; }
+  .btn-clear { background: #5a1c1c; color: #ffd9d9; border: 1px solid #7a2a2a; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  tr:hover td { background: #33240a; }
+  .tag {
+    display: inline-block;
+    background: #3a2a0c;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin: 2px 3px 0 0;
+    font-size: 12px;
+  }
+  .empty { color: var(--muted); text-align: center; padding: 30px; }
+  .del {
+    background: transparent;
+    color: #ff8a8a;
+    padding: 4px 8px;
+    font-size: 12px;
+    border: 1px solid #7a2a2a;
+  }
+  .count { color: var(--muted); font-size: 13px; font-weight: normal; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>&#127828;</span> Burger BDE &mdash; Suivi des commandes</h1>
+  <div class="count" id="liveCount">0 commande</div>
+</header>
+
+<div class="wrap">
+  <section class="panel">
+    <h2>Nouvelle commande</h2>
+    <form id="orderForm">
+      <label for="customer">Nom / N&deg; de commande</label>
+      <input type="text" id="customer" placeholder="ex: Table 4, Lucas..." autocomplete="off">
+
+      <label for="qty">Quantit&eacute; (burgers)</label>
+      <input type="number" id="qty" value="1" min="1" max="50">
+
+      <fieldset>
+        <legend>Garniture</legend>
+        <label class="check"><input type="checkbox" name="garniture" value="Salade">Salade</label>
+        <label class="check"><input type="checkbox" name="garniture" value="Cornichon">Cornichon</label>
+        <label class="check"><input type="checkbox" name="garniture" value="Oignon">Oignon</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Sauce (&agrave; volont&eacute;)</legend>
+        <label class="check"><input type="checkbox" name="sauce" value="Ketchup">Ketchup</label>
+        <label class="check"><input type="checkbox" name="sauce" value="Mayo Biggy">Mayo Biggy</label>
+        <label class="check"><input type="checkbox" name="sauce" value="Barbecue">Barbecue</label>
+        <label class="check"><input type="checkbox" name="sauce" value="Alg&eacute;rienne">Alg&eacute;rienne</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Suppl&eacute;ment</legend>
+        <label class="check"><input type="checkbox" id="bacon">Bacon</label>
+      </fieldset>
+
+      <label for="drink">Boisson</label>
+      <select id="drink">
+        <option value="">&mdash; Aucune &mdash;</option>
+        <option>Fanta</option>
+        <option>Coca Cola</option>
+        <option>Redbull</option>
+        <option>Lipton</option>
+        <option>Eau</option>
+      </select>
+
+      <label for="notes">Remarque (optionnel)</label>
+      <input type="text" id="notes" placeholder="ex: sans pain, bien cuit..." autocomplete="off">
+
+      <button type="submit" class="btn-primary">Ajouter la commande</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Commandes <span class="count" id="tableCount"></span></h2>
+    <div class="toolbar">
+      <button class="btn-export" onclick="exportCSV()">Exporter CSV</button>
+      <button class="btn-export" onclick="exportTXT()">Exporter Texte</button>
+      <button class="btn-export" onclick="exportExcel()">Exporter Excel</button>
+      <button class="btn-clear" onclick="clearAll()">Tout effacer</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table id="ordersTable">
+        <thead>
+          <tr>
+            <th>#</th><th>Heure</th><th>Nom</th><th>Qt&eacute;</th>
+            <th>Garniture</th><th>Sauce</th><th>Bacon</th><th>Boisson</th><th>Remarque</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="emptyMsg">Aucune commande pour le moment.</div>
+  </section>
+</div>
+
+<script>
+const STORE_KEY = "burger_bde_orders";
+let orders = [];
+
+function load() {
+  try { orders = JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+  catch (e) { orders = []; }
+}
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(orders)); }
+
+function checked(name) {
+  return [...document.querySelectorAll('input[name="' + name + '"]:checked')].map(c => c.value);
+}
+
+document.getElementById("orderForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  const order = {
+    id: orders.length ? Math.max(...orders.map(o => o.id)) + 1 : 1,
+    time: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+    customer: document.getElementById("customer").value.trim() || "—",
+    qty: parseInt(document.getElementById("qty").value, 10) || 1,
+    garniture: checked("garniture"),
+    sauce: checked("sauce"),
+    bacon: document.getElementById("bacon").checked,
+    drink: document.getElementById("drink").value || "—",
+    notes: document.getElementById("notes").value.trim()
+  };
+  orders.push(order);
+  save();
+  render();
+  this.reset();
+  document.getElementById("qty").value = 1;
+  document.getElementById("customer").focus();
+});
+
+function removeOrder(id) {
+  orders = orders.filter(o => o.id !== id);
+  save();
+  render();
+}
+
+function clearAll() {
+  if (!orders.length) return;
+  if (confirm("Effacer TOUTES les commandes ? Cette action est irréversible.")) {
+    orders = [];
+    save();
+    render();
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function render() {
+  const body = document.getElementById("ordersBody");
+  const empty = document.getElementById("emptyMsg");
+  body.innerHTML = "";
+  if (!orders.length) {
+    empty.style.display = "block";
+    document.getElementById("ordersTable").style.display = "none";
+  } else {
+    empty.style.display = "none";
+    document.getElementById("ordersTable").style.display = "table";
+    orders.forEach(o => {
+      const tags = arr => arr.length ? arr.map(x => '<span class="tag">' + esc(x) + "</span>").join("") : '<span style="color:#c7b08a">—</span>';
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td>" + o.id + "</td>" +
+        "<td>" + esc(o.time) + "</td>" +
+        "<td>" + esc(o.customer) + "</td>" +
+        "<td>" + o.qty + "</td>" +
+        "<td>" + tags(o.garniture) + "</td>" +
+        "<td>" + tags(o.sauce) + "</td>" +
+        "<td>" + (o.bacon ? '<span class="tag">Oui</span>' : '<span style="color:#c7b08a">—</span>') + "</td>" +
+        "<td>" + esc(o.drink) + "</td>" +
+        "<td>" + (o.notes ? esc(o.notes) : '<span style="color:#c7b08a">—</span>') + "</td>" +
+        '<td><button class="del" onclick="removeOrder(' + o.id + ')">Suppr.</button></td>';
+      body.appendChild(tr);
+    });
+  }
+  const totalBurgers = orders.reduce((s, o) => s + o.qty, 0);
+  const txt = orders.length + " commande" + (orders.length > 1 ? "s" : "") +
+              " · " + totalBurgers + " burger" + (totalBurgers > 1 ? "s" : "");
+  document.getElementById("liveCount").textContent = txt;
+  document.getElementById("tableCount").textContent = "(" + txt + ")";
+}
+
+/* ---------- Exports ---------- */
+const HEADERS = ["#", "Heure", "Nom/Commande", "Quantite", "Garniture", "Sauce", "Bacon", "Boisson", "Remarque"];
+
+function rowsData() {
+  return orders.map(o => [
+    o.id, o.time, o.customer, o.qty,
+    o.garniture.join(", "), o.sauce.join(", "),
+    o.bacon ? "Oui" : "Non", o.drink, o.notes || ""
+  ]);
+}
+
+function download(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function stamp() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+}
+
+function noOrders() {
+  if (!orders.length) { alert("Aucune commande à exporter."); return true; }
+  return false;
+}
+
+function exportCSV() {
+  if (noOrders()) return;
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  // Separateur ; pour compatibilite Excel FR. BOM pour les accents.
+  const lines = [HEADERS.map(q).join(";")];
+  rowsData().forEach(r => lines.push(r.map(q).join(";")));
+  download("﻿" + lines.join("\r\n"), "commandes-burger-" + stamp() + ".csv", "text/csv;charset=utf-8");
+}
+
+function exportTXT() {
+  if (noOrders()) return;
+  let out = "COMMANDES BURGER BDE — " + new Date().toLocaleString("fr-FR") + "\n";
+  out += "=".repeat(50) + "\n\n";
+  orders.forEach(o => {
+    out += "Commande #" + o.id + "  (" + o.time + ")\n";
+    out += "  Nom        : " + o.customer + "\n";
+    out += "  Quantité   : " + o.qty + "\n";
+    out += "  Garniture  : " + (o.garniture.join(", ") || "—") + "\n";
+    out += "  Sauce      : " + (o.sauce.join(", ") || "—") + "\n";
+    out += "  Bacon      : " + (o.bacon ? "Oui" : "Non") + "\n";
+    out += "  Boisson    : " + o.drink + "\n";
+    if (o.notes) out += "  Remarque   : " + o.notes + "\n";
+    out += "-".repeat(50) + "\n";
+  });
+  const totalBurgers = orders.reduce((s, o) => s + o.qty, 0);
+  out += "\nTOTAL : " + orders.length + " commande(s), " + totalBurgers + " burger(s).\n";
+  download(out, "commandes-burger-" + stamp() + ".txt", "text/plain;charset=utf-8");
+}
+
+function exportExcel() {
+  if (noOrders()) return;
+  // Fichier .xls au format tableau HTML : ouvert nativement par Excel et LibreOffice Calc.
+  let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+             'xmlns:x="urn:schemas-microsoft-com:office:excel" ' +
+             'xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8"></head><body>';
+  html += '<table border="1"><thead><tr>';
+  HEADERS.forEach(h => html += "<th>" + esc(h) + "</th>");
+  html += "</tr></thead><tbody>";
+  rowsData().forEach(r => {
+    html += "<tr>";
+    r.forEach(c => html += "<td>" + esc(c) + "</td>");
+    html += "</tr>";
+  });
+  html += "</tbody></table></body></html>";
+  download("﻿" + html, "commandes-burger-" + stamp() + ".xls", "application/vnd.ms-excel;charset=utf-8");
+}
+
+load();
+render();
+</script>
+</body>
+</html>
